@@ -1,61 +1,126 @@
-==========================================
-PROJECT: AI Study Coach (Morshie Hooshmand)
-==========================================
+# 🤖 CogniCoach — AI Study Coach
 
-Student Project for National Coding Competition
-Track: AI Programming / Web Design
+> **Your Personal AI-Powered Academic Mentor**
 
---------------------------------------------------
-HOW TO RUN
---------------------------------------------------
-1. Extract the ZIP file to a folder.
-2. Open the file "index.html" in any modern web browser (Chrome, Firefox, Edge, Safari).
-3. No internet connection is required (except for Google Fonts which may load once).
-4. No server or database setup needed – the project runs entirely client-side.
+![CogniCoach](screenshot.png)
 
---------------------------------------------------
-FEATURES
---------------------------------------------------
-- Bilingual support: Persian (Farsi) and English, switchable with one click.
-- Light / Dark mode toggle with smooth transition.
-- Interactive form: name, age (slider), goal, personality type, coaching style, weekly time, additional notes.
-- Smart recommendation engine: generates a personalized weekly plan and motivational quote based on selected options.
-- Animated neural network background canvas.
-- Fully responsive layout (mobile, tablet, desktop).
-- Pricing table with three plans (Basic, Pro, Premium) – demo data.
 
---------------------------------------------------
-HOW TO USE
---------------------------------------------------
-1. Fill in all required fields (name, goal, personality, style, weekly time).
-2. Optional: add notes.
-3. Click the "Get My Personal Plan" button.
-4. Scroll down to see your customised weekly schedule and a relevant quote.
-5. Try switching language or theme – the recommendation will remain.
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Tech](https://img.shields.io/badge/Frontend-HTML%2FCSS%2FJS-green)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
+![Status](https://img.shields.io/badge/Student%20Project-AI%20Competition-purple)
 
---------------------------------------------------
-TECHNICAL DETAILS
---------------------------------------------------
-- HTML5, CSS3 (CSS variables, Grid, Flex, animations)
-- Vanilla JavaScript (no external libraries)
-- Recommendation engine: rule-based decision matrix using nested objects
-- Over 50 unique combinations of outputs based on user profile
-- Persistent UI state (no data is sent to any server)
+## 📌 Overview
 
---------------------------------------------------
-FILES INCLUDED
---------------------------------------------------
-- index.html          (main project file)
-- NamoneBargh1.pdf    (official competition form)
-- video_project.mp4   (15-minute demonstration)
-- Report.pdf          (scientific report)
-- README.txt          (this file)
+**CogniCoach** is an intelligent, bilingual (Persian 🇮🇷 / English 🇬🇧) web application that generates **personalized study plans and coaching strategies** based on your:
 
---------------------------------------------------
-CONTACT
---------------------------------------------------
-Student name: [Your Name]
-School: [Your School Name]
-Coach: [Teacher's Name]
+* Personality type
+* Academic goals
+* Available study time
+* Preferred coaching style
 
-For any questions, please contact your teacher or research center.
+Built as a **National Coding Competition project**, it blends:
+
+🧠 Psychology principles
+📊 Behavioral science
+⚡ Rule-based AI logic
+🎯 Adaptive learning design
+
+> 💡 *No backend. No tracking. No subscriptions. Fully offline intelligence.*
+
+## ✨ Key Features
+
+### 🧠 AI-Powered Recommendation Engine
+
+* Personality-based planning (Analytical / Creative / Social / Organized)
+* Goal-driven strategies (focus, stress, career, habits, confidence, etc.)
+* 3 coaching modes:
+
+  * Direct & Structured
+  * Supportive & Empathetic
+  * Challenge-Based
+* Time-aware planning (Low / Medium / High workload)
+* 50+ dynamic output combinations
+
+### 🌍 Bilingual Experience
+
+* Full English + Persian support
+* One-click language switch
+* Fully localized UI & content structure
+
+### 🎨 Modern UI/UX
+
+* 🌙 Dark / ☀️ Light mode (system-aware)
+* Animated neural network background (Canvas)
+* Fully responsive (mobile → desktop)
+* Glassmorphism + gradient design system
+* Accessibility-first (keyboard + ARIA + reduced motion)
+
+## 🧭 How It Works
+
+### 1. User Profile Input
+
+* Name, age, goals
+* Personality type
+* Coaching preference
+* Weekly availability
+
+### 2. AI Plan Generation
+
+System processes input using a **decision matrix engine**:
+
+* goal → personality → coaching style → time availability → plan
+
+### 3. Output Generation
+
+* Weekly study schedule
+* Personalized motivation quote
+* Optimized learning strategy
+
+### 🔑 Key Modules
+
+* 🌐 Language Engine (100+ strings)
+* 🎨 Theme System (CSS Variables)
+* 📊 Progress Tracker (live UI state)
+* 🧠 Decision Engine (rule-based AI logic)
+* 🎥 Canvas Animator (neural visualization)
+
+## 📁 Project Structure
+
+cognicoach/
+├── index.html
+├── README.md
+
+## 📚 Scientific Foundations
+
+CogniCoach is inspired by:
+
+* 🧠 Positive Psychology (PERMA Model)
+* 🎯 Goal-Setting Theory (Locke & Latham)
+* 📖 VARK Learning Styles
+* 🤝 GROW Coaching Model
+* ⏱ Pomodoro & Time Blocking Techniques
+## 👨‍🎓 Author
+
+**Student Project — National Coding Competition**
+
+* 🎓 Track: AI Programming / Web Development
+* 👤 Student: Fatemeh Sadat Khalesi Nezhad
+* 🏫 School: Asieh
+* 👨‍🏫 Supervisor: Miss Salemi
+* 📅 Year: 2025 / 2026
+
+## 🙏 Acknowledgments
+
+* National Coding Competition Organizers
+* Teachers & Mentors
+* Open Source Community
+* Early testers & feedback group
+
+## ⭐ Final Note
+
+> “The future of education is not digital. It is **personalized.**”
+
+**Made with ❤️ and ☕ by a student builder**
+
+⭐ If you like this project, consider starring it
