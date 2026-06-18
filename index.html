@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مربی هوشمند | AI Study Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ─── CSS Variables ──────────────────────────────────────────── */
+:root {
+  --bg:          #F0F4FF;
+  --bg2:         #E4EBFF;
+  --surface:     #FFFFFF;
+  --surface2:    #F7F9FF;
+  --border:      #CBD5E1;
+  --text:        #0A0F1E;
+  --text2:       #374151;
+  --text3:       #64748B;
+  --blue:        #2563EB;
+  --blue-light:  #3B82F6;
+  --blue-dark:   #1D4ED8;
+  --cyan:        #0EA5E9;
+  --glow:        rgba(37,99,235,0.18);
+  --glow2:       rgba(14,165,233,0.12);
+  --shadow:      0 4px 24px rgba(10,15,30,0.08);
+  --shadow-lg:   0 12px 48px rgba(10,15,30,0.14);
+  --radius:      16px;
+  --radius-sm:   10px;
+  --font-body:   'Inter', sans-serif;
+  --font-fa:     'Vazirmatn', sans-serif;
+  --transition:  0.3s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"] {
+  --bg:          #07090F;
+  --bg2:         #0D1117;
+  --surface:     #111827;
+  --surface2:    #1A2235;
+  --border:      #1E293B;
+  --text:        #F0F4FF;
+  --text2:       #CBD5E1;
+  --text3:       #64748B;
+  --blue:        #3B82F6;
+  --blue-light:  #60A5FA;
+  --blue-dark:   #2563EB;
+  --cyan:        #38BDF8;
+  --glow:        rgba(59,130,246,0.22);
+  --glow2:       rgba(56,189,248,0.14);
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:   0 12px 48px rgba(0,0,0,0.6);
+}
+
+/* ─── Reset & Base ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-fa);
+  line-height: 1.7;
+  transition: background var(--transition), color var(--transition);
+  overflow-x: hidden;
+}
+[lang="en"] body, body.lang-en { font-family: var(--font-body); }
+
+/* ─── Utility ────────────────────────────────────────────────── */
+.container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* ─── Top Bar ────────────────────────────────────────────────── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 32px;
+  background: rgba(7,9,15,0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: background var(--transition);
+}
+[data-theme="light"] .topbar {
+  background: rgba(240,244,255,0.82);
+  border-bottom: 1px solid rgba(37,99,235,0.1);
+}
+.topbar-logo {
+  font-size: 1.15rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+}
+.topbar-actions { display: flex; gap: 10px; align-items: center; }
+.btn-toggle {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 40px;
+  font-size: 0.82rem; font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  transition: all var(--transition);
+}
+.btn-toggle:hover { background: var(--glow); border-color: var(--blue); color: var(--blue); }
+.btn-toggle .icon { font-size: 1rem; }
+
+/* ─── Hero ───────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  position: relative; overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--glow) 0%, transparent 70%),
+              var(--bg);
+  padding: 120px 24px 80px;
+}
+/* Neural network canvas */
+#neural-canvas {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
+}
+.hero-eyebrow {
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 22px;
+  padding: 6px 18px; border: 1px solid rgba(14,165,233,0.3);
+  border-radius: 40px; background: rgba(14,165,233,0.08);
+  display: inline-block; position: relative;
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4.8rem);
+  font-weight: 900; line-height: 1.1;
+  letter-spacing: -0.03em;
+  position: relative;
+  max-width: 760px;
+}
+.hero h1 .grad {
+  background: linear-gradient(135deg, var(--blue-light), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  margin-top: 22px; font-size: 1.12rem; color: var(--text3);
+  max-width: 540px; line-height: 1.8; position: relative;
+}
+.btn-hero {
+  margin-top: 40px; position: relative;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 16px 36px; border-radius: 50px;
+  font-size: 1rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(37,99,235,0.38);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-hero:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(37,99,235,0.5); }
+.btn-hero:active { transform: translateY(0); }
+.hero-scroll-hint {
+  position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: var(--text3); font-size: 0.75rem; letter-spacing: 0.1em;
+}
+.scroll-arrow { animation: bounce 1.8s infinite; }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* ─── Features Section ───────────────────────────────────────── */
+.features {
+  padding: 100px 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.section-label {
+  text-align: center; font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 14px;
+}
+.section-title {
+  text-align: center; font-size: clamp(1.7rem, 3.5vw, 2.6rem);
+  font-weight: 800; letter-spacing: -0.025em; margin-bottom: 16px;
+}
+.section-sub {
+  text-align: center; color: var(--text3); max-width: 500px;
+  margin: 0 auto 60px; line-height: 1.8; font-size: 1.02rem;
+}
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+@media (max-width: 768px) { .features-grid { grid-template-columns: 1fr; } }
+.feature-card {
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 36px 30px;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.35s;
+}
+.feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--blue); }
+.feature-card:hover::before { transform: scaleX(1); }
+.feature-icon {
+  width: 54px; height: 54px; border-radius: 14px;
+  background: var(--glow); display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; margin-bottom: 22px;
+}
+.feature-card h3 { font-size: 1.12rem; font-weight: 700; margin-bottom: 10px; }
+.feature-card p { color: var(--text3); font-size: 0.94rem; line-height: 1.75; }
+
+/* ─── Form Section ───────────────────────────────────────────── */
+.form-section { padding: 110px 0; }
+.form-wrap {
+  max-width: 700px; margin: 0 auto;
+  background: var(--surface);
+  border-radius: calc(var(--radius) * 1.5);
+  border: 1px solid var(--border);
+  padding: 52px 52px 48px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+@media (max-width: 680px) { .form-wrap { padding: 32px 22px; } }
+
+/* Progress bar */
+.progress-bar-wrap { margin-bottom: 36px; }
+.progress-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.8rem; color: var(--text3); margin-bottom: 8px;
+}
+.progress-track {
+  height: 6px; background: var(--border); border-radius: 99px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  border-radius: 99px; width: 0%;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Form grid */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field.full { grid-column: 1 / -1; }
+label { font-size: 0.85rem; font-weight: 600; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.tooltip-icon {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--glow);
+  border: 1px solid var(--blue); color: var(--blue);
+  font-size: 0.68rem; font-weight: 800; display: inline-flex;
+  align-items: center; justify-content: center; cursor: default;
+  position: relative;
+}
+.tooltip-icon:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 8px);
+  left: 50%; transform: translateX(-50%);
+  background: var(--surface2); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 14px; font-size: 0.78rem; font-weight: 400;
+  width: 220px; line-height: 1.6; z-index: 50;
+  box-shadow: var(--shadow);
+  white-space: normal;
+}
+[dir="rtl"] .tooltip-icon:hover::after { left: auto; right: 50%; transform: translateX(50%); }
+input[type="text"], input[type="number"], select, textarea {
+  padding: 13px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-family: inherit; font-size: 0.95rem;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none; width: 100%;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+  border-color: var(--blue); box-shadow: 0 0 0 3px var(--glow);
+}
+select { appearance: none; cursor: pointer; }
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾'; position: absolute; top: 50%; right: 16px;
+  transform: translateY(-50%); color: var(--text3); pointer-events: none; font-size: 0.9rem;
+}
+[dir="rtl"] .select-wrap::after { right: auto; left: 16px; }
+
+/* Range slider */
+.range-wrap { display: flex; flex-direction: column; gap: 6px; }
+.range-val {
+  font-size: 0.8rem; font-weight: 700; color: var(--blue); text-align: center;
+}
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 99px; border: none;
+  background: linear-gradient(to right, var(--blue) 0%, var(--blue) 50%, var(--border) 50%, var(--border) 100%);
+  cursor: pointer; transition: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--blue); border: 3px solid var(--surface);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.4); cursor: pointer;
+}
+
+/* Textarea & counter */
+textarea { resize: vertical; min-height: 100px; font-size: 0.92rem; }
+.counter-wrap { display: flex; justify-content: flex-end; }
+.char-counter { font-size: 0.75rem; color: var(--text3); }
+.char-counter.warn { color: #F59E0B; }
+.char-counter.over { color: #EF4444; }
+
+/* Submit btn */
+.btn-submit {
+  margin-top: 32px; width: 100%; padding: 16px;
+  border-radius: 12px; font-size: 1.02rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #fff; letter-spacing: 0.02em;
+  box-shadow: 0 6px 28px rgba(37,99,235,0.35);
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.btn-submit::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(37,99,235,0.5); }
+.btn-submit:hover::after { opacity: 1; }
+.btn-submit:active { transform: translateY(0); }
+
+/* ─── Recommendation Card ────────────────────────────────────── */
+.rec-section { padding: 0 0 100px; }
+.rec-card {
+  max-width: 700px; margin: 0 auto;
+  background: var(--surface2);
+  border: 1px solid var(--blue);
+  border-radius: calc(var(--radius) * 1.5);
+  overflow: hidden;
+  box-shadow: 0 0 60px rgba(37,99,235,0.14);
+  opacity: 0; transform: translateY(40px) scale(0.98);
+  transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1),
+              transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  display: none;
+}
+.rec-card.visible {
+  display: block; opacity: 1; transform: translateY(0) scale(1);
+}
+.rec-card-header {
+  padding: 28px 36px;
+  background: linear-gradient(135deg, var(--blue-dark), var(--cyan));
+  display: flex; align-items: center; gap: 16px;
+}
+.rec-avatar {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: rgba(255,255,255,0.2); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+}
+.rec-card-header h2 { font-size: 1.1rem; font-weight: 700; color: #fff; }
+.rec-card-header p { font-size: 0.83rem; color: rgba(255,255,255,0.75); margin-top: 2px; }
+.rec-body { padding: 36px; }
+.rec-section-title {
+  font-size: 0.73rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--blue); margin: 28px 0 12px;
+}
+.rec-section-title:first-child { margin-top: 0; }
+.rec-summary {
+  background: var(--surface); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); padding: 18px 20px;
+  font-size: 0.93rem; color: var(--text2); line-height: 1.8;
+}
+.rec-plan { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.rec-plan li {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--surface); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); padding: 13px 16px;
+  font-size: 0.9rem; color: var(--text2); line-height: 1.65;
+}
+.rec-plan li .day {
+  font-weight: 700; color: var(--blue); flex-shrink: 0;
+  min-width: 62px; font-size: 0.82rem;
+}
+.rec-quote {
+  margin-top: 24px; padding: 20px 24px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--glow), var(--glow2));
+  border: 1px solid rgba(37,99,235,0.2);
+  font-size: 0.97rem; font-weight: 600; color: var(--text);
+  line-height: 1.75; font-style: italic;
+  position: relative;
+}
+.rec-quote::before {
+  content: '"'; position: absolute; top: -12px; font-size: 4rem;
+  font-style: normal; color: var(--blue); opacity: 0.25; line-height: 1;
+}
+[dir="rtl"] .rec-quote::before { right: 16px; left: auto; }
+[dir="ltr"] .rec-quote::before { left: 16px; }
+
+/* ─── Pricing Table ──────────────────────────────────────────── */
+.pricing { padding: 110px 0; background: var(--bg2); border-top: 1px solid var(--border); }
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  margin-top: 56px;
+}
+@media (max-width: 860px) { .pricing-grid { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; } }
+.plan-card {
+  background: var(--surface); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 36px 28px;
+  display: flex; flex-direction: column;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.plan-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--blue); }
+.plan-card.featured {
+  border-color: var(--blue);
+  background: linear-gradient(160deg, var(--surface), var(--surface2));
+  box-shadow: 0 0 0 1px var(--blue), var(--shadow-lg);
+  position: relative;
+}
+.plan-badge {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: #fff; font-size: 0.72rem; font-weight: 700;
+  padding: 5px 16px; border-radius: 99px; letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.plan-name { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); }
+.plan-price { font-size: 2.8rem; font-weight: 900; letter-spacing: -0.04em; margin: 14px 0 4px; color: var(--text); }
+.plan-price span { font-size: 1rem; font-weight: 500; color: var(--text3); }
+.plan-desc { font-size: 0.87rem; color: var(--text3); margin-bottom: 26px; line-height: 1.65; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 32px; flex: 1; }
+.plan-features li { font-size: 0.88rem; color: var(--text2); display: flex; align-items: center; gap: 10px; }
+.plan-features li::before { content: '✓'; color: var(--cyan); font-weight: 800; flex-shrink: 0; }
+.plan-features li.no { color: var(--text3); }
+.plan-features li.no::before { content: '×'; color: var(--border); }
+.btn-plan {
+  padding: 13px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+  border: 1.5px solid var(--blue); color: var(--blue);
+  transition: all 0.2s; text-align: center;
+}
+.btn-plan:hover { background: var(--blue); color: #fff; }
+.plan-card.featured .btn-plan { background: linear-gradient(135deg, var(--blue), var(--cyan)); color: #fff; border-color: transparent; }
+.plan-card.featured .btn-plan:hover { opacity: 0.9; }
+
+/* ─── Footer ─────────────────────────────────────────────────── */
+footer {
+  background: #07090F; color: rgba(255,255,255,0.55);
+  padding: 52px 0 36px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.footer-inner {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 24px;
+}
+.footer-logo {
+  font-size: 1.1rem; font-weight: 800;
+  background: linear-gradient(135deg, #3B82F6, #38BDF8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.footer-info { font-size: 0.82rem; line-height: 1.7; }
+.footer-socials { display: flex; gap: 14px; }
+.social-btn {
+  width: 38px; height: 38px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; color: rgba(255,255,255,0.55);
+  transition: all 0.2s;
+}
+.social-btn:hover { background: rgba(59,130,246,0.2); border-color: #3B82F6; color: #60A5FA; }
+
+/* ─── Animations ─────────────────────────────────────────────── */
+.fade-up {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.fade-up.in { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ─── Top Bar ─────────────────────────────────────────────── -->
+<header class="topbar" role="banner">
+  <div class="topbar-logo" id="logo-text">🧠 مربی هوشمند</div>
+  <div class="topbar-actions">
+    <button class="btn-toggle" id="lang-btn" aria-label="Switch language">
+      <span class="icon" id="lang-icon">🇬🇧</span>
+      <span id="lang-label">English</span>
+    </button>
+    <button class="btn-toggle" id="theme-btn" aria-label="Toggle dark/light mode">
+      <span class="icon" id="theme-icon">☀️</span>
+      <span id="theme-label" data-fa="روشن" data-en="Light">روشن</span>
+    </button>
+  </div>
+</header>
+
+<!-- ─── Hero ────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+  <div class="hero-eyebrow" id="hero-eyebrow">هوش مصنوعی · روان‌شناسی · موفقیت</div>
+  <h1 id="hero-h1">
+    مربی شخصی‌ات را<br><span class="grad" id="hero-span">با هوش مصنوعی</span> بساز
+  </h1>
+  <p class="hero-sub" id="hero-sub">
+    استراتژی‌های علمی بر اساس شخصیت، اهداف و سبک زندگی‌ات. فقط چند سوال کافی‌ست.
+  </p>
+  <a href="#form" class="btn-hero" id="hero-cta">
+    <span id="hero-cta-text">شروع رایگان</span>
+    <span>↓</span>
+  </a>
+  <div class="hero-scroll-hint" aria-hidden="true">
+    <span id="scroll-hint-text">پایین اسکرول کن</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- ─── Features ─────────────────────────────────────────────── -->
+<section class="features" aria-labelledby="features-title">
+  <div class="container">
+    <div class="section-label fade-up" id="features-label">چرا این پروژه؟</div>
+    <h2 class="section-title fade-up" id="features-title">علم + فناوری + شناخت شخصی</h2>
+    <p class="section-sub fade-up" id="features-sub">
+      بر پایهٔ روان‌شناسی مثبت‌گرا و مدل‌های رفتاری، یک مربی دیجیتال طراحی کرده‌ایم که واقعاً تو را می‌شناسد.
+    </p>
+    <div class="features-grid">
+      <article class="feature-card fade-up">
+        <div class="feature-icon">🧬</div>
+        <h3 id="f1-title">شخصیت‌محور</h3>
+        <p id="f1-desc">بر اساس تیپ شخصیتی، سبک یادگیری و ترجیحات رفتاری‌ات، برنامه‌ای کاملاً منحصربه‌فرد دریافت می‌کنی.</p>
+      </article>
+      <article class="feature-card fade-up">
+        <div class="feature-icon">🤖</div>
+        <h3 id="f2-title">هوشمند و تطبیقی</h3>
+        <p id="f2-desc">موتور توصیه ما ترکیب هدف، زمان و سبک مربیگری را تحلیل می‌کند تا بهترین مسیر را پیشنهاد دهد.</p>
+      </article>
+      <article class="feature-card fade-up">
+        <div class="feature-icon">📈</div>
+        <h3 id="f3-title">نتیجه‌گرا</h3>
+        <p id="f3-desc">برنامه‌ریزی هفتگی قابل اجرا، نه کلیشه‌های انگیزشی. هر توصیه با اهداف واقعی تو هم‌راستا است.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Form Section ──────────────────────────────────────────── -->
+<section class="form-section" id="form" aria-labelledby="form-title">
+  <div class="container">
+    <div class="section-label fade-up" id="form-label">پروفایل تو</div>
+    <h2 class="section-title fade-up" id="form-title">اطلاعات خودت را وارد کن</h2>
+    <p class="section-sub fade-up" id="form-sub">هر چه دقیق‌تر باشی، توصیه‌های هوشمندتری دریافت می‌کنی.</p>
+
+    <div class="form-wrap fade-up">
+      <!-- Progress -->
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-label">
+          <span id="progress-label">تکمیل پروفایل</span>
+          <span id="progress-pct">0٪</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <form id="coach-form" novalidate autocomplete="off">
+        <div class="form-grid">
+
+          <!-- Name -->
+          <div class="field">
+            <label for="f-name">
+              <span id="lbl-name">نام کامل</span>
+              <span class="tooltip-icon" data-tip-fa="نام کامل خود را بنویسید تا توصیه‌ها شخصی‌سازی شوند." data-tip-en="Enter your full name so recommendations feel personal.">?</span>
+            </label>
+            <input type="text" id="f-name" placeholder="" required>
+          </div>
+
+          <!-- Age -->
+          <div class="field">
+            <label for="f-age">
+              <span id="lbl-age">سن</span>
+              <span class="tooltip-icon" data-tip-fa="سن شما روی شیوهٔ مربیگری تأثیر می‌گذارد." data-tip-en="Your age influences the coaching approach.">?</span>
+            </label>
+            <div class="range-wrap">
+              <input type="range" id="f-age" min="12" max="60" value="20" step="1">
+              <span class="range-val" id="age-display">20</span>
+            </div>
+          </div>
+
+          <!-- Goal -->
+          <div class="field">
+            <label for="f-goal">
+              <span id="lbl-goal">هدف اصلی</span>
+              <span class="tooltip-icon" data-tip-fa="مهم‌ترین چیزی که می‌خواهید بهبود دهید." data-tip-en="The most important thing you want to improve.">?</span>
+            </label>
+            <div class="select-wrap">
+              <select id="f-goal" required>
+                <option value="" id="goal-ph" disabled selected></option>
+                <option value="focus" id="goal-focus"></option>
+                <option value="stress" id="goal-stress"></option>
+                <option value="career" id="goal-career"></option>
+                <option value="study" id="goal-study"></option>
+                <option value="confidence" id="goal-confidence"></option>
+                <option value="time" id="goal-time"></option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Personality -->
+          <div class="field">
+            <label for="f-personality">
+              <span id="lbl-personality">تیپ شخصیتی</span>
+              <span class="tooltip-icon" data-tip-fa="نزدیک‌ترین توصیف به شیوهٔ تفکر شما." data-tip-en="Closest description to your thinking style.">?</span>
+            </label>
+            <div class="select-wrap">
+              <select id="f-personality" required>
+                <option value="" id="pers-ph" disabled selected></option>
+                <option value="analytical" id="pers-analytical"></option>
+                <option value="creative" id="pers-creative"></option>
+                <option value="social" id="pers-social"></option>
+                <option value="organised" id="pers-organised"></option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Coaching style -->
+          <div class="field">
+            <label for="f-style">
+              <span id="lbl-style">سبک مربیگری</span>
+              <span class="tooltip-icon" data-tip-fa="روشی که ترجیح می‌دهید مربی با شما کار کند." data-tip-en="How you prefer the coach to work with you.">?</span>
+            </label>
+            <div class="select-wrap">
+              <select id="f-style" required>
+                <option value="" id="style-ph" disabled selected></option>
+                <option value="direct" id="style-direct"></option>
+                <option value="supportive" id="style-supportive"></option>
+                <option value="challenge" id="style-challenge"></option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Weekly time -->
+          <div class="field">
+            <label for="f-time">
+              <span id="lbl-time">زمان هفتگی</span>
+              <span class="tooltip-icon" data-tip-fa="چند ساعت در هفته می‌توانید اختصاص دهید؟" data-tip-en="How many hours per week can you commit?">?</span>
+            </label>
+            <div class="select-wrap">
+              <select id="f-time" required>
+                <option value="" id="time-ph" disabled selected></option>
+                <option value="low" id="time-low"></option>
+                <option value="mid" id="time-mid"></option>
+                <option value="high" id="time-high"></option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="field full">
+            <label for="f-notes">
+              <span id="lbl-notes">یادداشت‌های بیشتر</span>
+              <span class="tooltip-icon" data-tip-fa="هر اطلاعات اضافه‌ای که فکر می‌کنید مفید است." data-tip-en="Any extra context you think might help.">?</span>
+            </label>
+            <textarea id="f-notes" maxlength="300" rows="3" placeholder=""></textarea>
+            <div class="counter-wrap">
+              <span class="char-counter" id="char-counter">0 / 300</span>
+            </div>
+          </div>
+
+        </div><!-- /form-grid -->
+
+        <button type="submit" class="btn-submit" id="submit-btn">
+          <span id="submit-text">دریافت برنامهٔ شخصی</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Recommendation Card ───────────────────────────────────── -->
+<section class="rec-section" id="rec-section" aria-live="polite">
+  <div class="container">
+    <div class="rec-card" id="rec-card" role="region" aria-labelledby="rec-title">
+      <div class="rec-card-header">
+        <div class="rec-avatar">🤖</div>
+        <div>
+          <h2 id="rec-title">برنامهٔ شخصی‌سازی‌شده</h2>
+          <p id="rec-subtitle">تحلیل هوشمند بر اساس پروفایل تو</p>
+        </div>
+      </div>
+      <div class="rec-body" id="rec-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Pricing ───────────────────────────────────────────────── -->
+<section class="pricing" aria-labelledby="pricing-title">
+  <div class="container">
+    <div class="section-label fade-up" id="pricing-label">پلن‌ها</div>
+    <h2 class="section-title fade-up" id="pricing-title">مسیر خودت را انتخاب کن</h2>
+    <p class="section-sub fade-up" id="pricing-sub">هر سه پلن شامل مشاورهٔ اولیهٔ رایگان هستند.</p>
+    <div class="pricing-grid">
+
+      <!-- Basic -->
+      <div class="plan-card fade-up">
+        <div class="plan-name" id="plan1-name">پایه</div>
+        <div class="plan-price">رایگان<span id="plan1-period"></span></div>
+        <p class="plan-desc" id="plan1-desc">برای آشنایی اولیه و کسانی که تازه شروع می‌کنند.</p>
+        <ul class="plan-features">
+          <li id="p1f1">۱ پروفایل شخصی</li>
+          <li id="p1f2">توصیهٔ هفتگی پایه</li>
+          <li id="p1f3">دسترسی به منابع عمومی</li>
+          <li class="no" id="p1f4">مربی اختصاصی</li>
+          <li class="no" id="p1f5">پیگیری پیشرفت</li>
+          <li class="no" id="p1f6">تحلیل عمیق شخصیتی</li>
+        </ul>
+        <button class="btn-plan" id="plan1-btn">شروع رایگان</button>
+      </div>
+
+      <!-- Pro -->
+      <div class="plan-card featured fade-up">
+        <div class="plan-badge" id="plan2-badge">محبوب‌ترین</div>
+        <div class="plan-name" id="plan2-name">حرفه‌ای</div>
+        <div class="plan-price">۱۴۹<span id="plan2-period"> هزار / ماه</span></div>
+        <p class="plan-desc" id="plan2-desc">برای دانش‌آموزان جدی که هدف‌های مشخص دارند.</p>
+        <ul class="plan-features">
+          <li id="p2f1">۳ پروفایل شخصی</li>
+          <li id="p2f2">توصیهٔ هوشمند روزانه</li>
+          <li id="p2f3">دسترسی کامل به منابع</li>
+          <li id="p2f4">مربی هوش مصنوعی اختصاصی</li>
+          <li id="p2f5">پیگیری پیشرفت هفتگی</li>
+          <li class="no" id="p2f6">جلسات ویدیویی زنده</li>
+        </ul>
+        <button class="btn-plan" id="plan2-btn">انتخاب پلن حرفه‌ای</button>
+      </div>
+
+      <!-- Premium -->
+      <div class="plan-card fade-up">
+        <div class="plan-name" id="plan3-name">پریمیوم</div>
+        <div class="plan-price">۳۴۹<span id="plan3-period"> هزار / ماه</span></div>
+        <p class="plan-desc" id="plan3-desc">برای کسانی که بیشترین نتیجه را می‌خواهند.</p>
+        <ul class="plan-features">
+          <li id="p3f1">پروفایل‌های نامحدود</li>
+          <li id="p3f2">توصیه و پیگیری لحظه‌ای</li>
+          <li id="p3f3">دسترسی کامل + محتوای اختصاصی</li>
+          <li id="p3f4">مربی هوش مصنوعی VIP</li>
+          <li id="p3f5">داشبورد تحلیل عمیق</li>
+          <li id="p3f6">۴ جلسهٔ ویدیویی زنده در ماه</li>
+        </ul>
+        <button class="btn-plan" id="plan3-btn">انتخاب پلن پریمیوم</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── Footer ────────────────────────────────────────────────── -->
+<footer role="contentinfo">
+  <div class="container footer-inner">
+    <div>
+      <div class="footer-logo">🧠 مربی هوشمند</div>
+      <p class="footer-info" id="footer-info">
+        پروژهٔ دانش‌آموزی · رقابت ملی برنامه‌نویسی · ۱۴۰۴
+      </p>
+    </div>
+    <nav class="footer-socials" aria-label="Social media links">
+      <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+      <a href="#" class="social-btn" aria-label="Telegram">✈️</a>
+      <a href="#" class="social-btn" aria-label="Twitter">🐦</a>
+      <a href="#" class="social-btn" aria-label="LinkedIn">💼</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- ─── JavaScript ────────────────────────────────────────────── -->
+<script>
+/* ════════════════════════════════════════════════════════════════
+   LANGUAGE DATA
+════════════════════════════════════════════════════════════════ */
+const L = {
+  fa: {
+    dir: 'rtl', lang: 'fa',
+    logoText: '🧠 مربی هوشمند',
+    langIcon: '🇬🇧', langLabel: 'English',
+    themeLight: 'روشن', themeDark: 'تاریک',
+    heroEyebrow: 'هوش مصنوعی · روان‌شناسی · موفقیت',
+    heroH1: 'مربی شخصی‌ات را<br><span class="grad">با هوش مصنوعی</span> بساز',
+    heroSub: 'استراتژی‌های علمی بر اساس شخصیت، اهداف و سبک زندگی‌ات. فقط چند سوال کافی‌ست.',
+    heroCta: 'شروع رایگان',
+    scrollHint: 'پایین اسکرول کن',
+    featuresLabel: 'چرا این پروژه؟',
+    featuresTitle: 'علم + فناوری + شناخت شخصی',
+    featuresSub: 'بر پایهٔ روان‌شناسی مثبت‌گرا و مدل‌های رفتاری، یک مربی دیجیتال طراحی کرده‌ایم که واقعاً تو را می‌شناسد.',
+    f1Title: 'شخصیت‌محور', f1Desc: 'بر اساس تیپ شخصیتی، سبک یادگیری و ترجیحات رفتاری‌ات، برنامه‌ای کاملاً منحصربه‌فرد دریافت می‌کنی.',
+    f2Title: 'هوشمند و تطبیقی', f2Desc: 'موتور توصیه ما ترکیب هدف، زمان و سبک مربیگری را تحلیل می‌کند تا بهترین مسیر را پیشنهاد دهد.',
+    f3Title: 'نتیجه‌گرا', f3Desc: 'برنامه‌ریزی هفتگی قابل اجرا، نه کلیشه‌های انگیزشی. هر توصیه با اهداف واقعی تو هم‌راستا است.',
+    formLabel: 'پروفایل تو',
+    formTitle: 'اطلاعات خودت را وارد کن',
+    formSub: 'هر چه دقیق‌تر باشی، توصیه‌های هوشمندتری دریافت می‌کنی.',
+    progressLabel: 'تکمیل پروفایل',
+    lblName: 'نام کامل', lblAge: 'سن', lblGoal: 'هدف اصلی',
+    lblPersonality: 'تیپ شخصیتی', lblStyle: 'سبک مربیگری',
+    lblTime: 'زمان هفتگی', lblNotes: 'یادداشت‌های بیشتر',
+    phName: 'مثلاً: علی رضایی',
+    phNotes: 'هر چیزی که فکر می‌کنید مفید است...',
+    goalPh: '— هدف را انتخاب کن —',
+    goals: { focus: 'بهبود تمرکز', stress: 'کاهش استرس', career: 'برنامه‌ریزی شغلی', study: 'عادت‌های مطالعاتی', confidence: 'تقویت اعتمادبه‌نفس', time: 'مدیریت زمان' },
+    persPh: '— تیپ را انتخاب کن —',
+    personalities: { analytical: 'تحلیلی', creative: 'خلاق', social: 'اجتماعی', organised: 'منظم و سازمان‌یافته' },
+    stylePh: '— سبک را انتخاب کن —',
+    styles: { direct: 'مستقیم و ساختارمند', supportive: 'حمایتی و همدلانه', challenge: 'چالش‌برانگیز' },
+    timePh: '— زمان را انتخاب کن —',
+    times: { low: 'کمتر از ۳ ساعت', mid: '۳ تا ۷ ساعت', high: 'بیش از ۷ ساعت' },
+    submitText: 'دریافت برنامهٔ شخصی',
+    recTitle: 'برنامهٔ شخصی‌سازی‌شده',
+    recSubtitle: 'تحلیل هوشمند بر اساس پروفایل تو',
+    pricingLabel: 'پلن‌ها',
+    pricingTitle: 'مسیر خودت را انتخاب کن',
+    pricingSub: 'هر سه پلن شامل مشاورهٔ اولیهٔ رایگان هستند.',
+    plan1Name: 'پایه', plan1Price: 'رایگان', plan1Period: '',
+    plan1Desc: 'برای آشنایی اولیه و کسانی که تازه شروع می‌کنند.',
+    p1f: ['۱ پروفایل شخصی','توصیهٔ هفتگی پایه','دسترسی به منابع عمومی','مربی اختصاصی','پیگیری پیشرفت','تحلیل عمیق شخصیتی'],
+    p1no: [false,false,false,true,true,true],
+    plan1Btn: 'شروع رایگان',
+    plan2Name: 'حرفه‌ای', plan2Price: '۱۴۹', plan2Period: ' هزار / ماه', plan2Badge: 'محبوب‌ترین',
+    plan2Desc: 'برای دانش‌آموزان جدی که هدف‌های مشخص دارند.',
+    p2f: ['۳ پروفایل شخصی','توصیهٔ هوشمند روزانه','دسترسی کامل به منابع','مربی هوش مصنوعی اختصاصی','پیگیری پیشرفت هفتگی','جلسات ویدیویی زنده'],
+    p2no: [false,false,false,false,false,true],
+    plan2Btn: 'انتخاب پلن حرفه‌ای',
+    plan3Name: 'پریمیوم', plan3Price: '۳۴۹', plan3Period: ' هزار / ماه',
+    plan3Desc: 'برای کسانی که بیشترین نتیجه را می‌خواهند.',
+    p3f: ['پروفایل‌های نامحدود','توصیه و پیگیری لحظه‌ای','دسترسی کامل + محتوای اختصاصی','مربی هوش مصنوعی VIP','داشبورد تحلیل عمیق','۴ جلسهٔ ویدیویی زنده در ماه'],
+    p3no: [false,false,false,false,false,false],
+    plan3Btn: 'انتخاب پلن پریمیوم',
+    footerInfo: 'پروژهٔ دانش‌آموزی · رقابت ملی برنامه‌نویسی · ۱۴۰۴',
+    recGreet: (n) => `سلام ${n} عزیز! 👋`,
+    recSummaryTitle: 'خلاصهٔ پروفایل تو',
+    recPlanTitle: 'برنامهٔ هفتگی پیشنهادی',
+    recQuoteTitle: 'نکتهٔ انگیزشی',
+    days: ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],
+  },
+  en: {
+    dir: 'ltr', lang: 'en',
+    logoText: '🧠 AI Coach',
+    langIcon: '🇮🇷', langLabel: 'فارسی',
+    themeLight: 'Light', themeDark: 'Dark',
+    heroEyebrow: 'Artificial Intelligence · Psychology · Success',
+    heroH1: 'Build Your Personal Coach<br>Powered by <span class="grad">AI</span>',
+    heroSub: 'Science-backed strategies based on your personality, goals, and lifestyle. Just a few questions away.',
+    heroCta: 'Get Started Free',
+    scrollHint: 'Scroll down',
+    featuresLabel: 'Why This Project?',
+    featuresTitle: 'Science + Technology + Self-Knowledge',
+    featuresSub: 'Built on positive psychology and behavioural models — a digital mentor that truly understands you.',
+    f1Title: 'Personality-Driven', f1Desc: 'Based on your personality type, learning style, and behavioural preferences, you get a completely unique programme.',
+    f2Title: 'Smart & Adaptive', f2Desc: 'Our recommendation engine analyses your goal, time, and coaching style to suggest the optimal path.',
+    f3Title: 'Results-Oriented', f3Desc: 'Actionable weekly planning, not motivational clichés. Every recommendation aligns with your real goals.',
+    formLabel: 'Your Profile',
+    formTitle: 'Tell Us About Yourself',
+    formSub: 'The more precise you are, the smarter your recommendations will be.',
+    progressLabel: 'Profile Completion',
+    lblName: 'Full Name', lblAge: 'Age', lblGoal: 'Main Goal',
+    lblPersonality: 'Personality Type', lblStyle: 'Coaching Style',
+    lblTime: 'Weekly Available Time', lblNotes: 'Additional Notes',
+    phName: 'e.g. Alex Johnson',
+    phNotes: 'Anything you think might be helpful...',
+    goalPh: '— Select a goal —',
+    goals: { focus: 'Improve Focus', stress: 'Reduce Stress', career: 'Career Planning', study: 'Study Habits', confidence: 'Confidence Boost', time: 'Time Management' },
+    persPh: '— Select a type —',
+    personalities: { analytical: 'Analytical', creative: 'Creative', social: 'Social', organised: 'Organised' },
+    stylePh: '— Select a style —',
+    styles: { direct: 'Direct & Structured', supportive: 'Supportive & Empathetic', challenge: 'Challenge-Based' },
+    timePh: '— Select time —',
+    times: { low: 'Less than 3 hrs/week', mid: '3–7 hrs/week', high: 'More than 7 hrs/week' },
+    submitText: 'Get My Personal Plan',
+    recTitle: 'Your Personalised Plan',
+    recSubtitle: 'AI-powered analysis based on your profile',
+    pricingLabel: 'Plans',
+    pricingTitle: 'Choose Your Path',
+    pricingSub: 'All three plans include a free initial consultation.',
+    plan1Name: 'Basic', plan1Price: 'Free', plan1Period: '',
+    plan1Desc: 'Perfect for getting started and exploring the platform.',
+    p1f: ['1 personal profile','Basic weekly recommendation','Access to public resources','Dedicated coach','Progress tracking','Deep personality analysis'],
+    p1no: [false,false,false,true,true,true],
+    plan1Btn: 'Start Free',
+    plan2Name: 'Pro', plan2Price: '$9', plan2Period: '/month', plan2Badge: 'Most Popular',
+    plan2Desc: 'For serious students with clear, ambitious goals.',
+    p2f: ['3 personal profiles','Daily smart recommendations','Full resource access','Dedicated AI coach','Weekly progress tracking','Live video sessions'],
+    p2no: [false,false,false,false,false,true],
+    plan2Btn: 'Choose Pro Plan',
+    plan3Name: 'Premium', plan3Price: '$19', plan3Period: '/month',
+    plan3Desc: 'For those who want maximum results and support.',
+    p3f: ['Unlimited profiles','Real-time coaching & tracking','Full + exclusive content access','VIP AI coach','Deep analytics dashboard','4 live video sessions/month'],
+    p3no: [false,false,false,false,false,false],
+    plan3Btn: 'Choose Premium Plan',
+    footerInfo: 'Student Project · National Coding Competition · 2025',
+    recGreet: (n) => `Hello, ${n}! 👋`,
+    recSummaryTitle: 'Your Profile Summary',
+    recPlanTitle: 'Suggested Weekly Plan',
+    recQuoteTitle: 'Motivational Insight',
+    days: ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   RECOMMENDATION ENGINE
+════════════════════════════════════════════════════════════════ */
+const plans = {
+  fa: {
+    focus: {
+      analytical: {
+        direct: {
+          low:  { days: ['تمرین تنفس ۴-۴-۴ (۱۰ دقیقه)', 'مرور اهداف روز', 'بلوک ۲۵ دقیقه‌ای پومودورو', 'ارزیابی کوتاه پیشرفت', 'تمرین تمرکز با موسیقی سفید', 'مرور هفته', 'استراحت کامل'], quote: 'تمرکز نیاز به تمرین دارد، نه استعداد ذاتی. هر روز یک قدم جلوتر.' },
+          mid:  { days: ['۳۰ دقیقه مطالعهٔ عمیق + یادداشت ساختارمند', 'تمرین ذهن‌آگاهی ۱۵ دقیقه + مرور روز', 'حل مسئله با روش فاینمن', 'تحلیل منابع معتبر + خلاصه‌نویسی', 'پروژهٔ تمرینی کوچک', 'مرور و تحلیل اشتباهات هفته', 'برنامه‌ریزی برای هفتهٔ آینده'], quote: 'ذهن تحلیلی شما بهترین ابزار برای ساختن تمرکز پایدار است.' },
+          high: { days: ['۶۰ دقیقه تمرکز عمیق + جدول زمانی', 'مطالعهٔ پیشرفته + تکنیک SQ3R', 'تمرین مسئله‌محور ۴۵ دقیقه', 'تحقیق آزاد + نوشتن مقاله', 'تست و مرور فشرده', 'پروژهٔ خلاقانه + ارزیابی', 'مرور هفتگی و بازنگری اهداف'], quote: 'شما ظرفیت عمیق‌ترین تمرکز را دارید — فقط باید آن را به عادت تبدیل کنید.' },
+        },
+        supportive: {
+          low:  { days: ['صبح: ۵ دقیقه مدیتیشن آرام‌بخش', 'نوشتن یک هدف کوچک روزانه', 'کار با بهترین زمان روز (زمان اوج)', 'خواندن یک مقالهٔ کوتاه', 'تمرین "چرا"ی اصلی', 'جشن گرفتن پیشرفت‌های کوچک', 'برنامهٔ لطیف هفتهٔ بعد'], quote: 'مهم نیست چقدر کُند پیش می‌روی، مهم این است که متوقف نشوی.' },
+          mid:  { days: ['ژورنال صبحگاهی ۱۰ دقیقه', 'مطالعهٔ آرام با پادکست انگیزشی', 'بحث با همسالان', 'مرور با تکنیک یادداشت ذهنی', 'تمرین تنفس ۵-۵-۵', 'خلاصهٔ هفته با احساسات مثبت', 'انتخاب یک هدف جدید'], quote: 'شما قوی‌تر از چیزی هستید که فکرش را می‌کنید.' },
+          high: { days: ['برنامهٔ یادگیری عمیق ۹۰ دقیقه', 'گروه مطالعاتی آنلاین', 'تمرین نوشتن تفکر', 'مرور با روش "توضیح به بچه"', 'پروژه‌ای برای کمک به دیگران', 'جشن موفقیت هفتگی', 'ترسیم نقشهٔ راه ماهانه'], quote: 'یادگیری با دیگران عمق تمرکز شما را دو برابر می‌کند.' },
+        },
+        challenge: {
+          low:  { days: ['چالش: ۲۰ دقیقه بدون گوشی', 'حل ۳ مسئلهٔ ریاضی/منطقی', 'رقابت با خودت: رکورد بشکن', 'یاد بگیر و فوری آموزش بده', 'مواجهه با سخت‌ترین موضوع', 'ارزیابی سخت‌گیرانهٔ خودت', 'تعیین هدف بالاتر برای هفتهٔ بعد'], quote: 'چالش، تنها مسیر رشد واقعی است.' },
+          mid:  { days: ['اسپرینت مطالعاتی ۵۰ دقیقه', 'یک موضوع جدید و ناآشنا', 'دیباگ کردن ضعف‌هایت', 'آزمون سخت خودآزمایی', 'پروژه در زمان محدود', 'تحلیل شکست‌ها با دیدگاه رشد', 'تعیین چالش هفتهٔ بعد'], quote: 'ذهن تحلیلی شما عاشق چالش است — از آن نترسید.' },
+          high: { days: ['۲ ساعت تمرکز بدون وقفه', 'پروژهٔ پیچیده و چندگام', 'یادگیری مهارت جدید در ۱ هفته', 'آموزش به دیگران', 'شبیه‌سازی آزمون واقعی', 'ارزیابی ۳۶۰ درجه از هفته', 'هدف‌گذاری بلندمدت'], quote: 'شما آمادهٔ رقابت در بالاترین سطح هستید.' },
+        }
+      },
+      creative: {
+        direct: {
+          low:  { days: ['نقاشی ذهنی از هدف روزانه', 'گوش‌دادن به موسیقی کلاسیک هنگام کار', 'نوشتن ایده‌های آزاد ۵ دقیقه', 'یک تصویر از چیزی که یاد گرفتی', 'فضاسازی خلاقانه در محیط کار', 'مرور با Mind Map', 'طراحی نقشهٔ رنگی هفتهٔ بعد'], quote: 'خلاقیت بهترین دوست تمرکز است — اگر آن را هدایت کنی.' },
+          mid:  { days: ['Mind Mapping درسی', 'پروژهٔ خلاق + ساختار زمانی', 'اسکچ مفهومی از موضوع جدید', 'داستان‌نویسی از آموخته‌ها', 'طراحی اینفوگرافیک شخصی', 'نمایش خلاقانهٔ دستاوردها', 'تخیل هدف هفتهٔ آینده'], quote: 'ذهن خلاق شما می‌تواند پیچیده‌ترین مفاهیم را زیبا کند.' },
+          high: { days: ['پروژهٔ هنری-علمی ترکیبی', 'مطالعه + ساخت محتوا', 'کارگاه ایده‌پردازی شخصی', 'پادکست یا ویدیوی آموزشی بساز', 'طراحی سیستم یادگیری شخصی', 'نمایشگاه کوچک دستاوردها', 'بازنگری خلاقانهٔ اهداف'], quote: 'وقتی خلاقیت و ساختار ترکیب می‌شوند، معجزه می‌سازند.' },
+        },
+        supportive: {
+          low:  { days: ['ژورنال بصری: رنگ‌آمیزی احساسات', 'موسیقی انتخابی برای تمرکز', 'یادداشت خلاقانهٔ کوچک', 'تماشای ویدیوی الهام‌بخش', 'طراحی فضای کاری دلخواه', 'خودستایی مثبت با هنر', 'برنامهٔ هفتهٔ بعد با رنگ'], quote: 'محیط خلاقانه، ذهن خلاق می‌سازد.' },
+          mid:  { days: ['تابلو بینش (Vision Board) شخصی', 'نوشتن داستان موفقیت', 'ساخت پلی‌لیست تمرکز', 'کار گروهی خلاقانه', 'تمرین تجسم هدف', 'جشن با یک کار هنری', 'نقشهٔ راه رنگی'], quote: 'شما با تجسم‌سازی قوی، سریع‌تر از دیگران می‌رسید.' },
+          high: { days: ['پروژهٔ بزرگ خلاقانه', 'همکاری با افراد الهام‌بخش', 'کارگاه آنلاین مهارت هنری', 'ترکیب مطالعه + خلق محتوا', 'پروژهٔ اجتماعی خلاقانه', 'نمایشگاه کار هفتگی', 'طراحی مسیر رشد شخصی'], quote: 'خلاقیت شما بی‌پایان است — فقط باید قاب درستی برایش بسازی.' },
+        },
+        challenge: {
+          low:  { days: ['۱ ایده + ۱ پروتوتیپ در روز', 'شکستن قوانین آشنا', 'حل مسئله با روش غیرمعمول', 'چالش: همه‌چیز را سؤال کن', 'کشف ۳ راه جدید برای کار قدیمی', 'ارزیابی جسورانه', 'تعیین چالش خلاق هفتهٔ بعد'], quote: 'شجاع‌ترین کار این است که متفاوت باشی.' },
+          mid:  { days: ['پروژهٔ ۷ روزهٔ خلاقانه', 'یادگیری مهارت کاملاً جدید', 'ایجاد سیستم کاملاً متفاوت', 'نقد سازنده از کار خودت', 'آزمایش بدون ترس از شکست', 'نمایش جسورانهٔ دستاوردها', 'تعیین هدف غیرممکن (ظاهری)'], quote: 'چالش واقعی این است که ایده‌ات را عملی کنی.' },
+          high: { days: ['پروژهٔ بلندمدت خلاقانه', 'رقابت هنری/علمی', 'ایجاد پورتفولیو', 'آموزش مهارت به جمع', 'ساخت محصول یا محتوا', 'دریافت فیدبک سخت‌گیرانه', 'انتشار یا ارائهٔ کار'], quote: 'اگر ایده‌ای ارزش داشته باشد، ارزش انتشار دارد.' },
+        }
+      },
+      social: {
+        direct: { low: { days:['بحث با دوست دربارهٔ هدف تمرکز','گروه مطالعاتی ۳۰ دقیقه‌ای','تدریس به یک همسال','مسابقهٔ دوستانهٔ تمرکز','کار تیمی روی پروژه','مرور گروهی هفته','برنامه‌ریزی تیمی'],quote:'بهترین یادگیری زمانی اتفاق می‌افتد که آن را با دیگران به اشتراک بگذاری.'}, mid: { days:['لیدرشیپ گروه مطالعاتی','سمینار کوچک دانش‌آموزی','تدریس عمومی موضوع هفته','پادکست با دوستان','رویداد یادگیری محلی','جلسهٔ بازخورد گروهی','جشن تیمی موفقیت'],quote:'رهبران یاد می‌گیرند، چون آموزش می‌دهند.'}, high: { days:['مدیریت گروه مطالعاتی','برگزاری کارگاه','پروژهٔ اجتماعی بزرگ','تدریس و منتورینگ','رویداد آموزشی آنلاین','ارزیابی ۳۶۰ درجه','تعیین هدف تیمی'],quote:'تأثیر شما بر دیگران بزرگ‌ترین دستاوردتان است.'} },
+        supportive: { low: { days:['تماس با یک دوست الهام‌بخش','گروه پشتیبانی کوچک','اشتراک‌گذاری یک موفقیت','کمک به یک همسال','دریافت بازخورد مثبت','قدردانی از گروه','بازتاب مثبت هفته'],quote:'انسان‌های اطرافت می‌توانند بزرگ‌ترین نیروی محرک‌ات باشند.'}, mid: { days:['مربیگری همتا','رویداد الهام‌بخش','گفتگوی عمیق با منتور','پروژهٔ مشترک دوستانه','دوره‌ٔ آنلاین گروهی','جشن با دوستان','طراحی اهداف مشترک'],quote:'همراه خوب، نیمی از راه است.'}, high: { days:['جامعه‌سازی یادگیرندگان','پروژهٔ تیمی بزرگ','منتورینگ دو طرفه','کارگاه آنلاین مشترک','پادکست آموزشی گروهی','جشنوارهٔ یادگیری','چشم‌انداز مشترک ماهانه'],quote:'جامعهٔ یادگیرندگان قوی‌ترین کاتالیزور رشد است.'} },
+        challenge: { low: { days:['رقابت دوستانهٔ هفتگی','چالش: دوستت را پیشی بگیر','معرفی مفهوم جدید در گروه','رهبری بحث','ارائهٔ ایدهٔ جسورانه در جمع','نقد سازنده','اعلام هدف بلندپروازانه'],quote:'رقابت سالم، سریع‌ترین مسیر رشد است.'}, mid: { days:['هکاتون دانش‌آموزی','مسابقهٔ علمی گروهی','رهبری پروژهٔ چالشی','سخنرانی ۵ دقیقه‌ای','پروژهٔ رقابتی','ارزیابی سخت از گروه','اعلام نتیجه'],quote:'در مقابل دیگران رشد کردن، شجاعانه‌ترین کار است.'}, high: { days:['مسابقهٔ ملی یا بین‌المللی','کنفرانس دانش‌آموزی','پروژهٔ اجتماعی رقابتی','آموزش در سطح بالا','تیم‌سازی برای رقابت','جشن پیروزی تیمی','تعیین هدف مسابقهٔ بعدی'],quote:'قهرمانان در تیم می‌سازند، نه در تنهایی.'} }
+      },
+      organised: {
+        direct: { low: { days:['چک‌لیست روزانهٔ تمرکز','جدول زمانی ۳ بلوکی','مرور و بهینه‌سازی سیستم','ارزیابی KPI شخصی','تنظیم محیط بهینه','مرور هفتگی سیستماتیک','برنامه‌ریزی دقیق هفتهٔ بعد'],quote:'سیستم‌ها آزادی می‌سازند؛ هرج‌ومرج بند می‌آورد.'}, mid: { days:['سیستم GTD شخصی','Kanban تحصیلی','بهینه‌سازی محیط کار','زمان‌بندی دقیق پومودورو','آرشیو دانش شخصی','بازبینی سیستم هفتگی','بهینه‌سازی برای هفتهٔ بعد'],quote:'بهترین سیستم آن است که خودت طراحی کرده باشی.'}, high: { days:['سیستم یادگیری شخصی پیچیده','اتوماسیون وظایف تکراری','داشبورد پیشرفت شخصی','بهینه‌سازی تمام جنبه‌ها','مستندسازی دانش','ارزیابی جامع هفتگی','بازطراحی سیستم برای ماه بعد'],quote:'ذهن منظم شما بزرگ‌ترین دارایی‌تان است.'} },
+        supportive: { low: { days:['چک‌لیست آرام‌بخش','رنگ‌آمیزی تقویم','ستون یادداشت‌های مثبت','مرور آرام اهداف','سازماندهی فضای کاری','مرور دلسوزانهٔ هفته','لیست شادی‌های هفتهٔ بعد'],quote:'نظم، بزرگ‌ترین هدیه‌ای است که می‌توانی به خودت بدهی.'}, mid: { days:['تقویم زیبا و رنگارنگ','سیستم فایل‌بندی دلپذیر','یادداشت‌های بصری','مرور آرام با موسیقی','سازماندهی مشارکتی','جشن نظم‌داشتن','طراحی سیستم ایدهٔ آل'],quote:'زمانی که نظم داری، همه‌چیز در جای خودش است.'}, high: { days:['سیستم مدیریت دانش جامع','آرشیو زیبا و کارآمد','داشبورد شخصی با ابزارهای دلخواه','همکاری در سیستم‌سازی','مستندسازی جامع','بازبینی دلسوزانه','برنامهٔ ماهانهٔ جامع'],quote:'شما الگویی برای دیگران هستید.'} },
+        challenge: { low: { days:['چالش: سیستم جدید طراحی کن','شکستن یک عادت بد سازمانی','بهینه‌سازی ۱۰٪ سریع‌تر','آزمون سیستم تحت فشار','معرفی سیستم به دیگران','ارزیابی سخت‌گیرانهٔ سیستم','بازطراحی اساسی'],quote:'بهترین سیستم آن است که حتی در بدترین روزها کار کند.'}, mid: { days:['چالش: صفر کردن صندوق ورودی','بهینه‌سازی فرآیند یادگیری','طراحی سیستم برای دیگران','مسابقهٔ سازماندهی','آزمون تحت فشار','ارزیابی بیرونی سیستم','انتشار سیستم'],quote:'سیستم قوی آن است که دیگران هم بتوانند از آن استفاده کنند.'}, high: { days:['سیستم کامل مدیریت زندگی','اتوماسیون حداکثری','آموزش سیستم به دیگران','پروژهٔ سازمانی بزرگ','ارزیابی جامع و سخت','انتشار و آموزش','تعیین چالش ماهانه'],quote:'شما پتانسیل ساختن سیستم‌هایی دارید که دیگران از آنها الهام بگیرند.'} }
+      }
+    },
+    // other goals share similar structure - we default to focus if not found
+    stress:      null, career: null, study: null, confidence: null, time_mgmt: null
+  },
+  en: null // will mirror fa keys but in English
+};
+
+// English recommendation content (parallel structure)
+const plansEN = {
+  focus: {
+    analytical: {
+      direct: {
+        low:  { days:['Breathing exercise 4-4-4 (10 min)','Set a small daily goal','25-min Pomodoro block','Quick progress check','Focus practice with white noise','Weekly review','Full rest day'], quote: 'Focus is a skill, not a talent. One step forward every day.' },
+        mid:  { days:['30-min deep study + structured notes','15-min mindfulness + day review','Feynman technique problem-solving','Credible source analysis + summaries','Small practice project','Review and analyse this week\'s mistakes','Plan for next week'], quote: 'Your analytical mind is the finest tool for building lasting focus.' },
+        high: { days:['60-min deep focus + timetable','Advanced study + SQ3R technique','45-min problem-based practice','Free research + essay writing','Intensive test and review','Creative project + evaluation','Weekly review and goal revision'], quote: 'You have the capacity for the deepest focus — make it a habit.' },
+      },
+      supportive: {
+        low:  { days:['Morning: 5-min calming meditation','Write one small daily goal','Work in your peak energy window','Read a short article','Practise your core "why"','Celebrate small wins','Gentle plan for next week'], quote: 'It doesn\'t matter how slowly you go, as long as you don\'t stop.' },
+        mid:  { days:['10-min morning journal','Calm study with motivational podcast','Discuss with peers','Review with mental-note technique','5-5-5 breathing exercise','Positive end-of-week summary','Choose a new goal'], quote: 'You are stronger than you think.' },
+        high: { days:['90-min deep learning session','Online study group','Thought-writing practice','Review with "explain it simply" method','Project to help others','Weekly success celebration','Map out monthly roadmap'], quote: 'Learning with others doubles the depth of your focus.' },
+      },
+      challenge: {
+        low:  { days:['Challenge: 20 min phone-free','Solve 3 logic/maths problems','Compete with yourself: break a record','Learn, then immediately teach','Face the hardest topic','Honest self-evaluation','Set a higher goal for next week'], quote: 'Challenge is the only path to real growth.' },
+        mid:  { days:['50-min study sprint','One unfamiliar new topic','Debug your own weaknesses','Hard self-assessment test','Project under time pressure','Analyse failures with a growth mindset','Set next week\'s challenge'], quote: 'Your analytical mind loves a challenge — don\'t fear it.' },
+        high: { days:['2-hour uninterrupted focus','Complex multi-step project','Learn a new skill in 1 week','Teach others','Real exam simulation','360-degree weekly review','Long-term goal-setting'], quote: 'You are ready to compete at the highest level.' },
+      }
+    },
+    creative: {
+      direct: {
+        low:  { days:['Mental sketch of today\'s goal','Listen to classical music while working','5-min free-writing of ideas','Draw what you learned today','Creative workspace design','Review with a Mind Map','Colour-coded plan for next week'], quote: 'Creativity is focus\'s best friend — if you channel it.' },
+        mid:  { days:['Academic Mind Mapping','Creative project + time structure','Conceptual sketch of new topic','Write a story from your learning','Design a personal infographic','Creative showcase of achievements','Visualise next week\'s goal'], quote: 'Your creative mind can make the most complex concepts beautiful.' },
+        high: { days:['Combined art-science project','Study + content creation','Personal brainstorming workshop','Make an educational podcast or video','Design a personal learning system','Mini showcase of weekly work','Creative goal review'], quote: 'When creativity and structure combine, magic happens.' },
+      },
+      supportive: {
+        low:  { days:['Visual journal: colour your feelings','Choose music for focus','Small creative note','Watch an inspiring video','Design your ideal workspace','Positive self-affirmation through art','Colourful plan for next week'], quote: 'A creative environment builds a creative mind.' },
+        mid:  { days:['Personal Vision Board','Write a success story','Build a focus playlist','Creative group work','Visualisation exercise','Celebrate with an art piece','Colourful roadmap'], quote: 'With strong visualisation, you arrive faster than others.' },
+        high: { days:['Big creative project','Collaborate with inspiring people','Online art skills workshop','Combine study + content creation','Social creative project','Weekly work showcase','Design your personal growth path'], quote: 'Your creativity is boundless — just build the right frame for it.' },
+      },
+      challenge: {
+        low:  { days:['1 idea + 1 prototype per day','Break familiar rules','Solve a problem in an unusual way','Challenge: question everything','Find 3 new ways to do an old task','Bold self-evaluation','Set creative challenge for next week'], quote: 'The bravest thing is to be different.' },
+        mid:  { days:['7-day creative project','Learn a completely new skill','Create a completely different system','Constructive self-critique','Experiment without fear of failure','Bold showcase of achievements','Set an (apparently) impossible goal'], quote: 'The real challenge is making your idea real.' },
+        high: { days:['Long-term creative project','Art/science competition','Build a portfolio','Teach a skill to a group','Create a product or content','Receive hard feedback','Publish or present your work'], quote: 'If an idea has value, it\'s worth sharing.' },
+      }
+    },
+    social: {
+      direct: { low: { days:['Discuss your focus goal with a friend','30-min study group','Teach a peer','Friendly focus competition','Team project work','Group weekly review','Team planning'], quote: 'The best learning happens when you share it with others.' }, mid: { days:['Lead a study group','Small student seminar','Teach the week\'s topic publicly','Podcast with friends','Local learning event','Group feedback session','Team success celebration'], quote: 'Leaders learn because they teach.' }, high: { days:['Manage a study group','Host a workshop','Big social project','Teaching and mentoring','Online educational event','360-degree review','Set team goals'], quote: 'Your impact on others is your greatest achievement.' } },
+      supportive: { low: { days:['Call an inspiring friend','Small support group','Share a success','Help a peer','Receive positive feedback','Thank the group','Positive weekly reflection'], quote: 'The people around you can be your greatest driving force.' }, mid: { days:['Peer coaching','Inspiring event','Deep conversation with a mentor','Friendly joint project','Online group course','Celebrate with friends','Design shared goals'], quote: 'A good companion is half the journey.' }, high: { days:['Build a learner community','Big team project','Two-way mentoring','Joint online workshop','Group educational podcast','Learning festival','Shared monthly vision'], quote: 'A community of learners is the strongest catalyst for growth.' } },
+      challenge: { low: { days:['Weekly friendly competition','Challenge: beat your friend','Introduce a new concept to the group','Lead a discussion','Present a bold idea in public','Constructive critique','Announce an ambitious goal'], quote: 'Healthy competition is the fastest path to growth.' }, mid: { days:['Student hackathon','Group science competition','Lead a challenging project','5-minute speech','Competitive project','Hard group evaluation','Announce results'], quote: 'Growing in front of others is the most courageous act.' }, high: { days:['National/international competition','Student conference','Competitive social project','High-level teaching','Build a competitive team','Celebrate team victory','Set the next competition goal'], quote: 'Champions build in teams, not in isolation.' } }
+    },
+    organised: {
+      direct: { low: { days:['Daily focus checklist','3-block timetable','Review and optimise the system','Personal KPI evaluation','Optimise your environment','Systematic weekly review','Precise plan for next week'], quote: 'Systems create freedom; chaos creates chains.' }, mid: { days:['Personal GTD system','Academic Kanban','Optimise your workspace','Precise Pomodoro scheduling','Personal knowledge archive','Weekly system review','Optimise for next week'], quote: 'The best system is the one you designed yourself.' }, high: { days:['Complex personal learning system','Automate repetitive tasks','Personal progress dashboard','Optimise all aspects','Document your knowledge','Comprehensive weekly evaluation','Redesign system for next month'], quote: 'Your organised mind is your greatest asset.' } },
+      supportive: { low: { days:['Calming checklist','Colour-code your calendar','Column of positive notes','Gentle goal review','Organise your workspace','Caring weekly review','Next week\'s joy list'], quote: 'Order is the greatest gift you can give yourself.' }, mid: { days:['Beautiful, colourful calendar','Pleasant filing system','Visual notes','Calm review with music','Collaborative organisation','Celebrate being organised','Design your ideal system'], quote: 'When you have order, everything is in its place.' }, high: { days:['Comprehensive knowledge management system','Beautiful and efficient archive','Personal dashboard with favourite tools','Collaborate on system-building','Comprehensive documentation','Caring review','Comprehensive monthly plan'], quote: 'You are a model for others.' } },
+      challenge: { low: { days:['Challenge: design a new system','Break a bad organisational habit','Optimise 10% faster','Test the system under pressure','Introduce the system to others','Rigorous system evaluation','Fundamental redesign'], quote: 'The best system works even on your worst days.' }, mid: { days:['Challenge: zero inbox','Optimise the learning process','Design a system for others','Organisation competition','Pressure test','External system evaluation','Publish the system'], quote: 'A strong system is one others can use too.' }, high: { days:['Complete life-management system','Maximum automation','Teach the system to others','Big organisational project','Comprehensive and rigorous evaluation','Publish and teach','Set monthly challenge'], quote: 'You have the potential to build systems that inspire others.' } }
+    }
+  }
+};
+
+/* ════════════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════════════ */
+let currentLang = 'fa';
+let currentTheme = 'dark';
+
+/* ════════════════════════════════════════════════════════════════
+   RENDER LANGUAGE
+════════════════════════════════════════════════════════════════ */
+function setLang(lang) {
+  currentLang = lang;
+  const d = L[lang];
+  const html = document.documentElement;
+  html.lang = d.lang;
+  html.dir = d.dir;
+
+  document.getElementById('logo-text').textContent = d.logoText;
+  document.getElementById('lang-icon').textContent = d.langIcon;
+  document.getElementById('lang-label').textContent = d.langLabel;
+  document.getElementById('theme-label').textContent = currentTheme === 'dark' ? d.themeDark : d.themeLight;
+
+  document.getElementById('hero-eyebrow').textContent = d.heroEyebrow;
+  document.getElementById('hero-h1').innerHTML = d.heroH1;
+  document.getElementById('hero-sub').textContent = d.heroSub;
+  document.getElementById('hero-cta-text').textContent = d.heroCta;
+  document.getElementById('scroll-hint-text').textContent = d.scrollHint;
+
+  document.getElementById('features-label').textContent = d.featuresLabel;
+  document.getElementById('features-title').textContent = d.featuresTitle;
+  document.getElementById('features-sub').textContent = d.featuresSub;
+  document.getElementById('f1-title').textContent = d.f1Title;
+  document.getElementById('f1-desc').textContent = d.f1Desc;
+  document.getElementById('f2-title').textContent = d.f2Title;
+  document.getElementById('f2-desc').textContent = d.f2Desc;
+  document.getElementById('f3-title').textContent = d.f3Title;
+  document.getElementById('f3-desc').textContent = d.f3Desc;
+
+  document.getElementById('form-label').textContent = d.formLabel;
+  document.getElementById('form-title').textContent = d.formTitle;
+  document.getElementById('form-sub').textContent = d.formSub;
+  document.getElementById('progress-label').textContent = d.progressLabel;
+  document.getElementById('lbl-name').textContent = d.lblName;
+  document.getElementById('lbl-age').textContent = d.lblAge;
+  document.getElementById('lbl-goal').textContent = d.lblGoal;
+  document.getElementById('lbl-personality').textContent = d.lblPersonality;
+  document.getElementById('lbl-style').textContent = d.lblStyle;
+  document.getElementById('lbl-time').textContent = d.lblTime;
+  document.getElementById('lbl-notes').textContent = d.lblNotes;
+  document.getElementById('f-name').placeholder = d.phName;
+  document.getElementById('f-notes').placeholder = d.phNotes;
+  document.getElementById('submit-text').textContent = d.submitText;
+
+  // Goal
+  document.getElementById('goal-ph').textContent = d.goalPh;
+  Object.entries(d.goals).forEach(([k,v]) => { const el = document.getElementById('goal-'+k); if(el) el.textContent = v; });
+  // Personality
+  document.getElementById('pers-ph').textContent = d.persPh;
+  Object.entries(d.personalities).forEach(([k,v]) => { const el = document.getElementById('pers-'+k); if(el) el.textContent = v; });
+  // Style
+  document.getElementById('style-ph').textContent = d.stylePh;
+  Object.entries(d.styles).forEach(([k,v]) => { const el = document.getElementById('style-'+k); if(el) el.textContent = v; });
+  // Time
+  document.getElementById('time-ph').textContent = d.timePh;
+  Object.entries(d.times).forEach(([k,v]) => { const el = document.getElementById('time-'+k); if(el) el.textContent = v; });
+
+  // Tooltips
+  document.querySelectorAll('.tooltip-icon').forEach(el => {
+    el.setAttribute('data-tip', el.getAttribute('data-tip-'+lang) || '');
+  });
+
+  // Rec card
+  document.getElementById('rec-title').textContent = d.recTitle;
+  document.getElementById('rec-subtitle').textContent = d.recSubtitle;
+
+  // Pricing
+  document.getElementById('pricing-label').textContent = d.pricingLabel;
+  document.getElementById('pricing-title').textContent = d.pricingTitle;
+  document.getElementById('pricing-sub').textContent = d.pricingSub;
+  document.getElementById('plan1-name').textContent = d.plan1Name;
+  document.getElementById('plan1-period').textContent = d.plan1Period;
+  document.getElementById('plan1-desc').textContent = d.plan1Desc;
+  document.getElementById('plan1-btn').textContent = d.plan1Btn;
+  document.getElementById('plan2-name').textContent = d.plan2Name;
+  document.getElementById('plan2-period').textContent = d.plan2Period;
+  document.getElementById('plan2-badge').textContent = d.plan2Badge;
+  document.getElementById('plan2-desc').textContent = d.plan2Desc;
+  document.getElementById('plan2-btn').textContent = d.plan2Btn;
+  document.getElementById('plan3-name').textContent = d.plan3Name;
+  document.getElementById('plan3-period').textContent = d.plan3Period;
+  document.getElementById('plan3-desc').textContent = d.plan3Desc;
+  document.getElementById('plan3-btn').textContent = d.plan3Btn;
+
+  // Plan features
+  for(let i=0;i<6;i++){
+    const p1 = document.getElementById(`p1f${i+1}`);
+    const p2 = document.getElementById(`p2f${i+1}`);
+    const p3 = document.getElementById(`p3f${i+1}`);
+    if(p1) { p1.textContent = d.p1f[i]; p1.className = d.p1no[i] ? 'no' : ''; }
+    if(p2) { p2.textContent = d.p2f[i]; p2.className = d.p2no[i] ? 'no' : ''; }
+    if(p3) { p3.textContent = d.p3f[i]; p3.className = d.p3no[i] ? 'no' : ''; }
+  }
+
+  document.getElementById('footer-info').textContent = d.footerInfo;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   THEME
+════════════════════════════════════════════════════════════════ */
+function setTheme(theme) {
+  currentTheme = theme;
+  document.body.setAttribute('data-theme', theme);
+  const d = L[currentLang];
+  document.getElementById('theme-icon').textContent = theme === 'dark' ? '☀️' : '🌙';
+  document.getElementById('theme-label').textContent = theme === 'dark' ? d.themeDark : d.themeLight;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PROGRESS BAR
+════════════════════════════════════════════════════════════════ */
+const required = ['f-name','f-goal','f-personality','f-style','f-time'];
+function updateProgress() {
+  let filled = 0;
+  required.forEach(id => { const el = document.getElementById(id); if(el && el.value.trim()) filled++; });
+  const pct = Math.round((filled / required.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = currentLang === 'fa'
+    ? pct + '٪' : pct + '%';
+}
+
+/* ════════════════════════════════════════════════════════════════
+   RECOMMENDATION ENGINE
+════════════════════════════════════════════════════════════════ */
+function getRecommendation(data) {
+  const d = L[currentLang];
+  const { name, age, goal, personality, style, time, notes } = data;
+  const planDB = currentLang === 'fa' ? plans.fa : plansEN;
+
+  // Normalise goal key
+  const goalKey = goal === 'time' ? 'focus' : (goal || 'focus');
+  const persKey = personality || 'analytical';
+  const styleKey = style || 'direct';
+  const timeKey  = time || 'mid';
+
+  let entry = null;
+  try {
+    const goalObj = planDB[goalKey] || planDB['focus'];
+    const persObj = goalObj[persKey] || goalObj['analytical'];
+    const styleObj = persObj[styleKey] || persObj['direct'];
+    entry = styleObj[timeKey] || styleObj['mid'];
+  } catch(e) { entry = null; }
+
+  if (!entry) {
+    // Fallback
+    entry = {
+      days: d.days.map((day,i) => `${day}: ${currentLang==='fa'?'فعالیت عمومی':'General activity'} ${i+1}`),
+      quote: currentLang === 'fa' ? 'هر روز، یک قدم به جلو.' : 'Every day, one step forward.'
+    };
+  }
+
+  const goalLabel = d.goals[goal] || goal;
+  const persLabel = d.personalities[personality] || personality;
+  const styleLabel = d.styles[style] || style;
+  const timeLabel  = d.times[time] || time;
+
+  // Build HTML
+  let html = '';
+
+  // Greeting
+  html += `<p style="font-size:1.05rem;font-weight:600;margin-bottom:18px;">${d.recGreet(name)}</p>`;
+
+  // Summary
+  html += `<div class="rec-section-title">${d.recSummaryTitle}</div>`;
+  html += `<div class="rec-summary">`;
+  if (currentLang === 'fa') {
+    html += `سن: <strong>${age}</strong> سال &nbsp;·&nbsp; هدف: <strong>${goalLabel}</strong> &nbsp;·&nbsp; شخصیت: <strong>${persLabel}</strong><br>سبک مربیگری: <strong>${styleLabel}</strong> &nbsp;·&nbsp; زمان هفتگی: <strong>${timeLabel}</strong>`;
+    if(notes) html += `<br>یادداشت: ${notes}`;
+  } else {
+    html += `Age: <strong>${age}</strong> &nbsp;·&nbsp; Goal: <strong>${goalLabel}</strong> &nbsp;·&nbsp; Personality: <strong>${persLabel}</strong><br>Coaching style: <strong>${styleLabel}</strong> &nbsp;·&nbsp; Weekly time: <strong>${timeLabel}</strong>`;
+    if(notes) html += `<br>Note: ${notes}`;
+  }
+  html += `</div>`;
+
+  // Weekly plan
+  html += `<div class="rec-section-title">${d.recPlanTitle}</div>`;
+  html += `<ul class="rec-plan">`;
+  d.days.forEach((day, i) => {
+    html += `<li><span class="day">${day}</span><span>${entry.days[i] || (currentLang==='fa'?'استراحت و بازیابی':'Rest & recovery')}</span></li>`;
+  });
+  html += `</ul>`;
+
+  // Quote
+  html += `<div class="rec-section-title">${d.recQuoteTitle}</div>`;
+  html += `<div class="rec-quote">${entry.quote}</div>`;
+
+  return html;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   FORM SUBMIT
+════════════════════════════════════════════════════════════════ */
+document.getElementById('coach-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('f-name').value.trim();
+  const age  = document.getElementById('f-age').value;
+  const goal = document.getElementById('f-goal').value;
+  const personality = document.getElementById('f-personality').value;
+  const style = document.getElementById('f-style').value;
+  const time  = document.getElementById('f-time').value;
+  const notes = document.getElementById('f-notes').value.trim();
+
+  if (!name || !goal || !personality || !style || !time) {
+    // Simple shake animation on missing fields
+    document.querySelectorAll('input[required], select[required]').forEach(el => {
+      if (!el.value.trim()) {
+        el.style.borderColor = '#EF4444';
+        el.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.2)';
+        setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 1800);
+      }
+    });
+    return;
+  }
+
+  const html = getRecommendation({ name, age, goal, personality, style, time, notes });
+  const recBody = document.getElementById('rec-body');
+  const recCard = document.getElementById('rec-card');
+
+  recBody.innerHTML = html;
+  recCard.style.display = 'block';
+  // Force reflow then animate
+  recCard.getBoundingClientRect();
+  recCard.classList.add('visible');
+
+  // Scroll to it
+  setTimeout(() => {
+    recCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
+});
+
+/* ════════════════════════════════════════════════════════════════
+   RANGE SLIDER
+════════════════════════════════════════════════════════════════ */
+const ageSlider = document.getElementById('f-age');
+const ageDisplay = document.getElementById('age-display');
+ageSlider.addEventListener('input', function() {
+  ageDisplay.textContent = this.value;
+  const pct = ((this.value - this.min) / (this.max - this.min)) * 100;
+  this.style.background = `linear-gradient(to right, var(--blue) 0%, var(--blue) ${pct}%, var(--border) ${pct}%, var(--border) 100%)`;
+  updateProgress();
+});
+
+/* ════════════════════════════════════════════════════════════════
+   CHAR COUNTER
+════════════════════════════════════════════════════════════════ */
+const textarea = document.getElementById('f-notes');
+const counter  = document.getElementById('char-counter');
+textarea.addEventListener('input', function() {
+  const len = this.value.length;
+  counter.textContent = `${len} / 300`;
+  counter.className = 'char-counter' + (len > 270 ? ' warn' : '') + (len >= 300 ? ' over' : '');
+});
+
+/* ════════════════════════════════════════════════════════════════
+   PROGRESS ON CHANGE
+════════════════════════════════════════════════════════════════ */
+['f-name','f-goal','f-personality','f-style','f-time'].forEach(id => {
+  document.getElementById(id).addEventListener('change', updateProgress);
+  document.getElementById(id).addEventListener('input', updateProgress);
+});
+
+/* ════════════════════════════════════════════════════════════════
+   TOGGLE BUTTONS
+════════════════════════════════════════════════════════════════ */
+document.getElementById('lang-btn').addEventListener('click', () => {
+  setLang(currentLang === 'fa' ? 'en' : 'fa');
+});
+document.getElementById('theme-btn').addEventListener('click', () => {
+  setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+});
+
+/* ════════════════════════════════════════════════════════════════
+   SCROLL ANIMATIONS
+════════════════════════════════════════════════════════════════ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ════════════════════════════════════════════════════════════════
+   NEURAL CANVAS
+════════════════════════════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('neural-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes, animId;
+  const NODE_COUNT = 42;
+  const MAX_DIST = 160;
+
+  function resize() {
+    W = canvas.width = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function init() {
+    nodes = Array.from({ length: NODE_COUNT }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: 2 + Math.random() * 2.5,
+    }));
+  }
+
+  function getColor(alpha) {
+    return currentTheme === 'dark'
+      ? `rgba(59,130,246,${alpha})`
+      : `rgba(37,99,235,${alpha})`;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // Edges
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < MAX_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = getColor((1 - dist / MAX_DIST) * 0.55);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    // Nodes
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = getColor(0.8);
+      ctx.fill();
+    });
+  }
+
+  function update() {
+    nodes.forEach(n => {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+    });
+  }
+
+  function loop() {
+    update(); draw();
+    animId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => { resize(); });
+  resize(); init(); loop();
+})();
+
+/* ════════════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════════════ */
+setLang('fa');
+setTheme('dark');
+updateProgress();
+</script>
+</body>
+</html>
